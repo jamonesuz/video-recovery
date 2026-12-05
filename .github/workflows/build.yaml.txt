@@ -1,10 +1,12 @@
-name: Build Windows EXE
+name: Build Windows EXE (PyInstaller)
 
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [ main, master ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
   build-windows:
@@ -14,44 +16,69 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
         with:
-          node-version: 22
+          python-version: "3.11"
+          cache: "pip"
 
-      - name: Setup Bun (if used by project)
-        uses: oven-sh/setup-bun@v2
-
-      - name: Install dependencies
+      - name: Install dependencies & PyInstaller
         run: |
-          if (Test-Path "bun.lock") {
-            bun install
-          } elseif (Test-Path "package-lock.json") {
-            npm ci
-          } else {
-            npm install
-          }
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
 
-      - name: Build desktop app
-        working-directory: packages/desktop
+      - name: Run unit tests
         run: |
-          if (Test-Path "../../bun.lock") {
-            bun run build
-          } else {
-            npm run build
-          }
+          python -m unittest discover -s tests -v
 
-      - name: Package Windows EXE with electron-builder
-        working-directory: packages/desktop
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        run: npx electron-builder --win --x64
+      - name: Build Windows EXE (Web UI) with PyInstaller
+        run: |
+          pyinstaller `
+            --noconfirm `
+            --clean `
+            --onefile `
+            --console `
+            --name "BitLockerVideoRecovery" `
+            --add-data "static;static" `
+            --add-data "recovery_engine;recovery_engine" `
+            --hidden-import "uvicorn.logging" `
+            --hidden-import "uvicorn.loops" `
+            --hidden-import "uvicorn.loops.auto" `
+            --hidden-import "uvicorn.protocols" `
+            --hidden-import "uvicorn.protocols.http" `
+            --hidden-import "uvicorn.protocols.http.auto" `
+            --hidden-import "uvicorn.protocols.websockets" `
+            --hidden-import "uvicorn.protocols.websockets.auto" `
+            --hidden-import "uvicorn.lifespan" `
+            --hidden-import "uvicorn.lifespan.on" `
+            --hidden-import "multipart" `
+            app.py
 
-      - name: Upload EXE artifact
+      - name: Build Windows CLI EXE with PyInstaller
+        run: |
+          pyinstaller `
+            --noconfirm `
+            --clean `
+            --onefile `
+            --console `
+            --name "BitLockerVideoRecoveryCLI" `
+            --add-data "recovery_engine;recovery_engine" `
+            cli.py
+
+      - name: Upload EXE artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: windows-exe-build
+          name: BitLockerVideoRecovery-Windows-x64
           path: |
-            packages/desktop/dist/**/*.exe
-            packages/desktop/release/**/*.exe
-          if-no-files-found: warn
+            dist/BitLockerVideoRecovery.exe
+            dist/BitLockerVideoRecoveryCLI.exe
+          if-no-files-found: error
+
+      - name: Attach EXE to GitHub Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/BitLockerVideoRecovery.exe
+            dist/BitLockerVideoRecoveryCLI.exe
