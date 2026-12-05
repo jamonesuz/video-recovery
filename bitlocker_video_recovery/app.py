@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import os
+import sys
+BASE_DIR = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 import shutil
 import tempfile
 import uuid
@@ -140,4 +142,8 @@ def api_download(path: str):
 
 
 if __name__ == "__main__":
-    uvicorn.run("app:app", host="127.0.0.1", port=8000, reload=False)
+    import threading
+    import webbrowser
+
+    threading.Timer(1.2, lambda: webbrowser.open("http://127.0.0.1:8000")).start()
+    uvicorn.run(app, host="127.0.0.1", port=8000, reload=False)
