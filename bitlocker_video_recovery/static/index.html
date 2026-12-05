@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BitLocker Video Recovery Studio</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel-2: #1c222b;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+      --accent-hover: #388bfd;
+      --green: #3fb950;
+      --red: #f85149;
+      --yellow: #d29922;
+      --gray: #484f58;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(47, 129, 247, 0.15);
+      color: #79c0ff;
+      border: 1px solid rgba(47, 129, 247, 0.4);
+    }
+    main {
+      max-width: 1140px;
+      margin: 24px auto;
+      padding: 0 20px 60px;
+      display: grid;
+      gap: 20px;
+    }
+    .step-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    input[type="text"], input[type="number"], select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+    .grow { flex: 1; min-width: 240px; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.secondary {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.secondary:hover { background: #262d38; }
+    button.danger {
+      background: rgba(248, 81, 73, 0.15);
+      color: #ff7b72;
+      border: 1px solid rgba(248, 81, 73, 0.4);
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+      padding: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .meta-item .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .meta-item .v { font-size: 13px; font-weight: 600; margin-top: 2px; word-break: break-word; }
+    .file-list {
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .params-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .result-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+    }
+    .stat-box .n { font-size: 18px; font-weight: 700; }
+    .stat-box .l { font-size: 11px; color: var(--muted); }
+    .block-map {
+      display: flex;
+      height: 22px;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 10px 0;
+      background: var(--bg);
+    }
+    .block-cell { flex: 1; min-width: 2px; }
+    .cls-intact_signature { background: var(--green); }
+    .cls-intact_low_entropy { background: #2ea043; }
+    .cls-encrypted_bitlocker { background: var(--red); }
+    .cls-empty_padding { background: var(--gray); }
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    .log-box {
+      background: #090c10;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #c9d1d9;
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .hidden { display: none; }
+    .status-ok { color: var(--green); font-weight: 700; }
+    .status-fail { color: var(--red); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>
+      <span>BitLocker Video Recovery Studio</span>
+      <span class="badge">ProRes · HEVC/H.265 · H.264 · RAW</span>
+    </h1>
+    <span class="hint" style="margin:0;">Восстановление по эталонному файлу с фильтрацией энтропии BitLocker</span>
+  </header>
+
+  <main>
+    <!-- STEP 1 -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-num">1</div>
+        <h2>Эталонный (референсный) целый видеофайл</h2>
+      </div>
+      <div class="row">
+        <input type="text" id="refPath" class="grow" placeholder="Укажите путь к эталонному файлу на диске (например, /data/ref_prores.mov)..." />
+        <button onclick="analyzeRefPath()">Анализировать путь</button>
+        <label style="margin:0;">
+          <input type="file" id="refUpload" class="hidden" onchange="uploadReference(this.files[0])" />
+          <button type="button" class="secondary" onclick="document.getElementById('refUpload').click()">Загрузить файл</button>
+        </label>
+      </div>
+      <div class="hint">Поддерживаются Apple ProRes (apch/apcn/apcs/apco/ap4h/ap4x), HEVC/H.265 (hvc1/hev1), H.264 (avc1/avc3), RAW (MLV, R3D, ARRI, DNG, BRAW).</div>
+
+      <div id="refMeta" class="meta-grid hidden"></div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-num">2</div>
+        <h2>Повреждённые видеофайлы</h2>
+      </div>
+      <div class="row">
+        <input type="text" id="dmgPathInput" class="grow" placeholder="Путь к повреждённому файлу на диске..." />
+        <button type="button" class="secondary" onclick="addDamagedPath()">+ Добавить путь</button>
+        <label style="margin:0;">
+          <input type="file" id="dmgUpload" multiple class="hidden" onchange="uploadDamaged(this.files)" />
+          <button type="button" class="secondary" onclick="document.getElementById('dmgUpload').click()">Загрузить файлы</button>
+        </label>
+      </div>
+      <div id="dmgList" class="file-list"></div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step-card">
+      <div class="step-header">
+        <div class="step-num">3</div>
+        <h2>Параметры анализа и восстановления</h2>
+      </div>
+      <div class="params-grid">
+        <div>
+          <label for="profileSelect">Профиль формата / кодека</label>
+          <select id="profileSelect" style="width:100%;">
+            <option value="auto">Авто (по эталонному файлу)</option>
+            <option value="prores">Apple ProRes (MOV/MP4, поиск icpf)</option>
+            <option value="hevc">HEVC / H.265 (hvc1 / hev1)</option>
+            <option value="h264">H.264 / AVC (avc1 / avc3)</option>
+            <option value="raw">RAW-видео (MLV / R3D / ARRI / DNG / BRAW)</option>
+          </select>
+        </div>
+        <div>
+          <label for="blockSizeSelect">Размер блока анализа</label>
+          <select id="blockSizeSelect" style="width:100%;">
+            <option value="4096">4 КиБ (высокая точность, для мелких фрагментов)</option>
+            <option value="16384">16 КиБ (сбалансированный)</option>
+            <option value="65536" selected>64 КиБ (рекомендуется для видео)</option>
+            <option value="262144">256 КиБ (быстро для крупных ProRes/RAW)</option>
+            <option value="1048576">1 МиБ (сверхбыстро для многогигабайтных файлов)</option>
+          </select>
+        </div>
+        <div>
+          <label for="entropyRange">
+            Порог энтропии Шеннона: <span id="entropyVal" style="color:var(--accent);">7.92</span> бит/байт
+          </label>
+          <input type="range" id="entropyRange" min="7.40" max="7.99" step="0.01" value="7.92"
+                 oninput="document.getElementById('entropyVal').textContent=parseFloat(this.value).toFixed(2)" />
+          <div class="hint">AES-XTS BitLocker обычно даёт 7.96–8.00. Блоки выше порога без сигнатур отсеиваются.</div>
+        </div>
+        <div>
+          <label for="outputDir">Выходная папка (опционально)</label>
+          <input type="text" id="outputDir" style="width:100%;" placeholder="По умолчанию — временная папка сессии" />
+        </div>
+      </div>
+
+      <div style="margin-top:18px; display:flex; align-items:center; gap:14px;">
+        <button id="runBtn" onclick="runRecovery()">Запустить восстановление</button>
+        <span id="runStatus" class="hint" style="margin:0;"></span>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section id="resultsSection" class="step-card hidden">
+      <div class="step-header">
+        <div class="step-num">4</div>
+        <h2>Результаты восстановления, карта блоков и лог</h2>
+      </div>
+      <div class="legend">
+        <span><i class="dot cls-intact_signature"></i> Сигнатура кадра (уцелевший)</span>
+        <span><i class="dot cls-intact_low_entropy"></i> Низкая энтропия (уцелевший)</span>
+        <span><i class="dot cls-encrypted_bitlocker"></i> Высокая энтропия (BitLocker, отсеян)</span>
+        <span><i class="dot cls-empty_padding"></i> Нули / пустой блок</span>
+      </div>
+      <div id="resultsContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    const damagedFiles = [];
+
+    function formatBytes(bytes) {
+      if (!bytes && bytes !== 0) return '—';
+      const units = ['Б', 'КиБ', 'МиБ', 'ГиБ'];
+      let i = 0, v = bytes;
+      while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+      return `${v.toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
+    }
+
+    function renderRefMeta(a) {
+      const box = document.getElementById('refMeta');
+      box.classList.remove('hidden');
+      const dims = a.video_track_info?.width
+        ? `${a.video_track_info.width}×${a.video_track_info.height}`
+        : (a.ffprobe_info?.width ? `${a.ffprobe_info.width}×${a.ffprobe_info.height}` : '—');
+      const atoms = (a.atoms || []).map(x => x.type).join(' → ') || 'RAW / без атомов';
+      box.innerHTML = `
+        <div class="meta-item"><div class="k">Файл</div><div class="v">${a.file_name} (${formatBytes(a.file_size)})</div></div>
+        <div class="meta-item"><div class="k">Контейнер</div><div class="v">${a.container}</div></div>
+        <div class="meta-item"><div class="k">Кодек / Профиль</div><div class="v">${a.codec_description} (${a.codec_fourcc || 'N/A'})</div></div>
+        <div class="meta-item"><div class="k">Разрешение</div><div class="v">${dims}</div></div>
+        <div class="meta-item"><div class="k">Структура атомов</div><div class="v">${atoms}</div></div>
+        <div class="meta-item"><div class="k">Префикс / moov</div><div class="v">ftyp=${a.ftyp_prefix_size} Б, moov=${a.moov_size ?? '—'} Б</div></div>
+      `;
+    }
+
+    async function analyzeRefPath() {
+      const p = document.getElementById('refPath').value.trim();
+      if (!p) return alert('Укажите путь к эталонному файлу.');
+      const res = await fetch('/api/analyze-reference-path', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ file_path: p })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail || 'Ошибка анализа');
+      renderRefMeta(data.analysis);
+    }
+
+    async function uploadReference(file) {
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/upload-reference', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail || 'Ошибка загрузки');
+      document.getElementById('refPath').value = data.analysis.file_path;
+      renderRefMeta(data.analysis);
+    }
+
+    function renderDamagedList() {
+      const list = document.getElementById('dmgList');
+      list.innerHTML = damagedFiles.map((f, idx) => `
+        <div class="file-item">
+          <span><strong>${f.name}</strong> <span class="hint">(${f.path})</span></span>
+          <button type="button" class="danger" onclick="damagedFiles.splice(${idx},1); renderDamagedList();">Удалить</button>
+        </div>
+      `).join('');
+    }
+
+    function addDamagedPath() {
+      const inp = document.getElementById('dmgPathInput');
+      const p = inp.value.trim();
+      if (!p) return;
+      const name = p.split(/[\\/]/).pop();
+      damagedFiles.push({ name, path: p });
+      inp.value = '';
+      renderDamagedList();
+    }
+
+    async function uploadDamaged(files) {
+      if (!files || !files.length) return;
+      const fd = new FormData();
+      for (const f of files) fd.append('files', f);
+      const res = await fetch('/api/upload-damaged', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail || 'Ошибка загрузки');
+      for (const f of data.files) damagedFiles.push({ name: f.name, path: f.path });
+      renderDamagedList();
+    }
+
+    async function runRecovery() {
+      const refPath = document.getElementById('refPath').value.trim();
+      if (!refPath) return alert('Сначала выберите эталонный файл (Шаг 1).');
+      if (!damagedFiles.length) return alert('Добавьте хотя бы один повреждённый файл (Шаг 2).');
+
+      const btn = document.getElementById('runBtn');
+      const status = document.getElementById('runStatus');
+      btn.disabled = true;
+      status.textContent = 'Идёт блочный анализ энтропии и сборка...';
+
+      try {
+        const res = await fetch('/api/recover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            reference_path: refPath,
+            damaged_paths: damagedFiles.map(x => x.path),
+            output_dir: document.getElementById('outputDir').value.trim() || null,
+            block_size: parseInt(document.getElementById('blockSizeSelect').value, 10),
+            entropy_threshold: parseFloat(document.getElementById('entropyRange').value),
+            profile: document.getElementById('profileSelect').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Ошибка восстановления');
+        renderResults(data);
+        status.textContent = 'Готово.';
+      } catch (e) {
+        alert(e.message);
+        status.textContent = 'Ошибка.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderResults(data) {
+      const sec = document.getElementById('resultsSection');
+      const cont = document.getElementById('resultsContainer');
+      sec.classList.remove('hidden');
+
+      cont.innerHTML = data.results.map(r => {
+        const mapHtml = (r.block_map || []).map(b =>
+          `<div class="block-cell cls-${b.cls}" title="Блок #${b.idx} | Смещение: ${b.offset} | Энтропия: ${b.entropy} | ${b.sigs.join(', ')}"></div>`
+        ).join('');
+
+        const dlBtn = r.output_path
+          ? `<a href="/api/download?path=${encodeURIComponent(r.output_path)}" style="text-decoration:none;"><button type="button">Скачать восстановленный файл</button></a>`
+          : '';
+
+        return `
+          <div class="result-card">
+            <div class="row" style="justify-content:space-between;">
+              <div>
+                <strong>${r.source_path.split(/[\\/]/).pop()}</strong>
+                <span class="${r.success ? 'status-ok' : 'status-fail'}" style="margin-left:10px;">
+                  ${r.success ? 'ВОССТАНОВЛЕНО' : 'ОШИБКА'}
+                </span>
+              </div>
+              ${dlBtn}
+            </div>
+            ${r.error ? `<div class="hint" style="color:var(--red);">${r.error}</div>` : ''}
+            <div class="stats-row">
+              <div class="stat-box"><div class="n">${r.total_blocks}</div><div class="l">Всего блоков</div></div>
+              <div class="stat-box"><div class="n" style="color:var(--green);">${r.kept_blocks}</div><div class="l">Сохранено блоков</div></div>
+              <div class="stat-box"><div class="n" style="color:var(--red);">${r.filtered_encrypted_blocks}</div><div class="l">Отсеяно (BitLocker)</div></div>
+              <div class="stat-box"><div class="n">${r.recovered_frames_or_units}</div><div class="l">Кадров / секций</div></div>
+              <div class="stat-box"><div class="n">${r.avg_kept_entropy} / ${r.avg_filtered_entropy}</div><div class="l">Ср. энтропия (ок / отсеяно)</div></div>
+            </div>
+            <div class="hint">Префикс / структура из референса: ${r.reference_prefix_info}</div>
+            <div class="block-map">${mapHtml}</div>
+            <div class="log-box">${(r.logs || []).join('\n')}</div>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

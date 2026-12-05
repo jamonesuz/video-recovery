@@ -1,0 +1,57 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Bun (if used by project)
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: |
+          if (Test-Path "bun.lock") {
+            bun install
+          } elseif (Test-Path "package-lock.json") {
+            npm ci
+          } else {
+            npm install
+          }
+
+      - name: Build desktop app
+        working-directory: packages/desktop
+        run: |
+          if (Test-Path "../../bun.lock") {
+            bun run build
+          } else {
+            npm run build
+          }
+
+      - name: Package Windows EXE with electron-builder
+        working-directory: packages/desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --win --x64
+
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe-build
+          path: |
+            packages/desktop/dist/**/*.exe
+            packages/desktop/release/**/*.exe
+          if-no-files-found: warn
